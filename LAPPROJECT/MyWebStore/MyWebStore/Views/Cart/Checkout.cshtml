@@ -1,0 +1,101 @@
+@model MyWebStore.Models.ViewModel.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container py-4">
+    <h1 class="mb-4">Checkout</h1>
+
+    <form asp-action="Checkout" method="post" class="row g-3">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="col-12">
+            <div class="form-check form-switch fs-5">
+                <input asp-for="UseSavedProfile" class="form-check-input" />
+                <label asp-for="UseSavedProfile" class="form-check-label">Use my saved account details</label>
+            </div>
+        </div>
+
+        <div id="savedProfileInfoBlock" class="col-12 @(Model.UseSavedProfile ? string.Empty : "d-none")">
+            <div class="alert alert-info mb-0" role="alert">
+                Enter your email address. Saved profile details will be used automatically.
+            </div>
+        </div>
+
+        <div id="manualFieldsBlock" class="@(Model.UseSavedProfile ? "d-none" : string.Empty)">
+            <div class="col-12">
+                <label asp-for="FullName" class="form-label">Full Name</label>
+                <input asp-for="FullName" class="form-control" />
+                <span asp-validation-for="FullName" class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Address" class="form-label">Address</label>
+                <textarea asp-for="Address" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+
+            <div class="col-12 col-md-6">
+                <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="EmailAddress" class="form-label">Email Address</label>
+            <input asp-for="EmailAddress" class="form-control" />
+            <span asp-validation-for="EmailAddress" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="PaymentMethod" class="form-label">Payment Method</label>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" asp-for="PaymentMethod" value="Invoice" id="payment-invoice" />
+                <label class="form-check-label" for="payment-invoice">Invoice</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" asp-for="PaymentMethod" value="Credit Card" id="payment-creditcard" />
+                <label class="form-check-label" for="payment-creditcard">Credit Card</label>
+            </div>
+            <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Pay</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to cart</a>
+        </div>
+    </form>
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const useSavedProfile = document.getElementById("UseSavedProfile");
+            const manualFieldsBlock = document.getElementById("manualFieldsBlock");
+            const savedProfileInfoBlock = document.getElementById("savedProfileInfoBlock");
+
+            if (!useSavedProfile || !manualFieldsBlock || !savedProfileInfoBlock) {
+                return;
+            }
+            @* Toggles visibility of manual input fields and saved profile info based on the checkbox state. *@
+            function toggleCheckoutMode() {
+                const isSavedMode = useSavedProfile.checked;
+                manualFieldsBlock.classList.toggle("d-none", isSavedMode);
+                savedProfileInfoBlock.classList.toggle("d-none", !isSavedMode);
+
+                const manualInputs = manualFieldsBlock.querySelectorAll("input, textarea, select");
+                manualInputs.forEach(function (input) {
+                    input.disabled = isSavedMode;
+                });
+            }
+
+            useSavedProfile.addEventListener("change", toggleCheckoutMode);
+            toggleCheckoutMode();
+        });
+    </script>
+}

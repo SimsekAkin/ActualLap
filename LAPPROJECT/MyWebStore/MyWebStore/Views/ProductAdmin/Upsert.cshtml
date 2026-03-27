@@ -1,0 +1,66 @@
+@model MyWebStore.Models.Entities.Product
+
+@{
+    var isEdit = string.Equals(ViewData["FormMode"]?.ToString(), "Edit", StringComparison.OrdinalIgnoreCase);
+    var pageTitle = isEdit ? "Edit Product" : "Add Product";
+    var submitText = isEdit ? "Update" : "Save";
+    var formAction = isEdit ? "Edit" : "Create";
+    ViewData["Title"] = pageTitle;
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-3">@pageTitle</h1>
+
+    <form asp-action="@formAction" method="post" class="row g-3">
+        @* CSRF protection token for secure form posts. *@
+        @Html.AntiForgeryToken()
+        @* Shows model-level validation errors. *@
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        @if (isEdit)
+        {
+            <input asp-for="Id" type="hidden" />
+        }
+
+        <div class="col-12">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" class="form-control" />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <label asp-for="TypeId" class="form-label">Category</label>
+            <select asp-for="TypeId" asp-items="ViewBag.TypeOptions" class="form-select">
+                <option value="">Select category</option>
+            </select>
+            <span asp-validation-for="TypeId" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="ImageUrl" class="form-label"></label>
+            <input asp-for="ImageUrl" class="form-control" />
+            <span asp-validation-for="ImageUrl" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@submitText</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+@* client side validation*@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

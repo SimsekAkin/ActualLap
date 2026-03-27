@@ -1,0 +1,72 @@
+﻿@model IEnumerable<MyWebStore.Models.Entities.Product>
+
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-2">
+        <h1 class="mb-0">Products</h1>
+
+        <form method="get" asp-controller="Home" asp-action="Index" class="d-flex align-items-center gap-2 ms-md-auto">
+            <input type="text"
+                   name="q"
+                   class="form-control form-control-sm"
+                   style="max-width: 240px;"
+                   placeholder="Search products..." />
+            <button type="submit" class="btn btn-sm btn-outline-secondary" title="Search" aria-label="Search">
+                🔍
+            </button>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(ViewData["q"]?.ToString()))
+    {
+        <span class="d-inline-block mb-3 text-muted">Results for "@ViewData["q"]"</span>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (Product product in Model)
+            {
+                var fallbackImage = Url.Content("~/images/defaultimage.jpg");
+                var imageUrl = product.ImageUrl;
+
+                if (string.IsNullOrWhiteSpace(imageUrl))
+                {
+                    imageUrl = fallbackImage;
+                }
+                else if (!imageUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                         && !imageUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                         && !imageUrl.StartsWith("/"))
+                {
+                    imageUrl = Url.Content($"~/images/{imageUrl}");
+                }
+
+                <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                    <div class="card h-100">
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id" class="text-decoration-none">
+                            <img src="@imageUrl" alt="@product.Name" class="card-img-top product-card-image" onerror="this.onerror=null; this.src='@fallbackImage';" />
+                        </a>
+
+                        <div class="card-body">
+                            <h5 class="card-title mb-0">
+                                <a asp-controller="Home" asp-action="Details" asp-route-id="@product.Id" class="text-decoration-none text-dark">
+                                    @product.Name
+                                </a>
+                            </h5>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info mb-0" role="alert">
+            No products found.
+        </div>
+    }
+    
+</div>
