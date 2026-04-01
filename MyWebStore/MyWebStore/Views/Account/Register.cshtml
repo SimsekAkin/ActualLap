@@ -1,0 +1,68 @@
+@model RegisterViewModel
+@*
+    View: Account/Register
+    Model: RegisterViewModel (inherits Email+Password from LoginViewModel, adds UserName, ConfirmPassword, Address, PhoneNumber)
+    Purpose: Collects user details and creates a new account.
+    On submit -> POST AccountController.Register -> BCrypt hash -> insert User row -> redirect Home/Index.
+*@
+@{
+    ViewData["Title"] = "Register"; // Sets the <title> tag and the <h1> heading below.
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+    @* asp-action="Register" generates action="/Account/Register"; method="post" keeps form data out of the URL. *@
+    <form asp-action="Register" method="post" class="row g-3">
+        @Html.AntiForgeryToken() @* Emits a hidden CSRF token verified by [ValidateAntiForgeryToken] on the controller. *@
+
+        @* ModelOnly shows errors added with ModelState.AddModelError(string.Empty, ...) — e.g. "Email already in use" is shown at field level, not here. *@
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="col-12">
+            <label asp-for="UserName" class="form-label"></label> @* Label text comes from [Display(Name="Full Name")] on RegisterViewModel. *@
+            <input asp-for="UserName" class="form-control" placeholder="e.g. John Doe" />
+            <span asp-validation-for="UserName" class="text-danger"></span> @* Client-side: shows [Required] error instantly without a round trip. *@
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span> @* Shows [EmailAddress] format error. *@
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" type="password" /> @* type="password" masks the input. *@
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="ConfirmPassword" class="form-label"></label>
+            <input asp-for="ConfirmPassword" class="form-control" type="password" />
+            <span asp-validation-for="ConfirmPassword" class="text-danger"></span> @* [Compare("Password")] ensures both fields match. *@
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Address" class="form-label"></label>
+            <textarea asp-for="Address" class="form-control"></textarea> @* textarea used for multi-line address input. *@
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="PhoneNumber" class="form-label"></label>
+            <input asp-for="PhoneNumber" class="form-control" />
+            <span asp-validation-for="PhoneNumber" class="text-danger"></span> @* [Phone] validates format on both client and server. *@
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Register</button> @* Submits the form to POST /Account/Register. *@
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Cancel</a> @* Returns to product listing without saving. *@
+        </div>
+    </form>
+</div>
+
+@* Scripts section: loads jquery.validate.js for client-side validation before the form is submitted to the server. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

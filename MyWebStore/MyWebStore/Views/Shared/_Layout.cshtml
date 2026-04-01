@@ -1,0 +1,123 @@
+﻿<!DOCTYPE html>
+@using MyWebStore.Extensions
+@inject IHttpContextAccessor HttpContextAccessor
+@{
+    List<CartItem>? cart = HttpContextAccessor.HttpContext?.Session.GetObject<List<MyWebStore.Models.ViewModel.CartItem>>("Cart") ?? new List<MyWebStore.Models.ViewModel.CartItem>();
+    int cartCount = cart.Sum(x => x.Quantity);
+    int? currentUserId = HttpContextAccessor.HttpContext?.Session.GetInt32("CurrentUserId");
+    bool isLoggedIn = currentUserId.HasValue;
+    bool isAdmin = string.Equals(HttpContextAccessor.HttpContext?.Session.GetString("CurrentUserRole"), "Admin", StringComparison.OrdinalIgnoreCase);
+    string mainColumnClass = isAdmin ? "col-12 col-md-9 col-lg-10 pb-3" : "col-12 pb-3";
+}
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MyWebStore</title>
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" asp-append-version="true" />
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/MyWebStore.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light border-bottom box-shadow mb-3" style="background: linear-gradient(90deg, #eef7ff, #f3fff5);">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MyWebStore</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+                        @* This cart icon is dynamically updated based on the session cart count*@
+                        <li class="nav-item ms-sm-auto">
+                            <a class="nav-link text-dark" asp-controller="Cart" asp-action="Index" title="Cart">
+                                🛒 Cart (@cartCount)
+                            </a>
+                        </li>
+                        @* This account dropdown is dynamically updated based on the user's login status *@
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-dark"
+                               href="#"
+                               id="accountDropdown"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+                                👤
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="accountDropdown">
+                                @if (!isLoggedIn)
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Login">Login</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Account" asp-action="Register">Register</a></li>
+                                }
+                                else
+                                {
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="dropdown-item">Logout</button>
+                                        </form>
+                                    </li>
+                                }
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    @if (TempData["AccountMessage"] != null)
+    {
+        <div class="container mt-2">
+            <div class="alert alert-info py-2 mb-2" role="alert" data-auto-dismiss="true">
+                @TempData["AccountMessage"]
+            </div>
+        </div>
+    }
+
+    <div class="container-fluid layout-content">
+        <div class="row layout-row">
+            
+            @if (isAdmin)
+            {
+                @* This sidebar is for reports - statistical information*@
+                <aside class="col-12 col-md-3 col-lg-2 border-end bg-light admin-sidebar py-3" style="background: linear-gradient(90deg, #eef7ff, #f3fff5);">
+                    <h6 class="text-uppercase text-muted px-2">Report</h6>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="ProductAdmin" asp-action="Index">Product List</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Statistics" asp-action="Index">Statistics</a>
+                        </li>
+                    </ul>
+                </aside>
+            }
+
+            <main role="main" class="@mainColumnClass">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2026 - MyWebStore - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,124 @@
+@model MyWebStore.Models.ViewModel.StatisticsViewModel
+
+@{
+    ViewData["Title"] = "Statistics"; // Used in page heading and browser title.
+}
+
+<div class="container py-4">
+    <h1 class="mb-4">Statistics</h1>
+
+    @* Top cards: left = best sellers, right = least sellers. *@
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Top 5 Best-Selling Products</div>
+                <div class="card-body p-0">
+                    @* If list has entries, render table; otherwise show empty-state text. *@
+                    @if (Model.TopSellingProducts.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table mb-0 align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th class="text-end">Sold Qty</th>
+                                        <th class="text-end">Orders</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @* Each row maps one aggregated ProductSales item. *@
+                                    @foreach (var item in Model.TopSellingProducts)
+                                    {
+                                        <tr>
+                                            <td>@item.ProductName</td>
+                                            <td class="text-end">@item.TotalSoldQuantity</td>
+                                            <td class="text-end">@item.OrderCount</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="p-3 text-muted">No sales data found.</div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">Top 5 Least-Selling Products</div>
+                <div class="card-body p-0">
+                    @if (Model.LeastSellingProducts.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table mb-0 align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th class="text-end">Sold Qty</th>
+                                        <th class="text-end">Orders</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.LeastSellingProducts)
+                                    {
+                                        <tr>
+                                            <td>@item.ProductName</td>
+                                            <td class="text-end">@item.TotalSoldQuantity</td>
+                                            <td class="text-end">@item.OrderCount</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="p-3 text-muted">No sales data found.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">Orders in the Last 4 Weeks</div>
+        <div class="card-body p-0">
+            @* Shows the 28-day window returned by repository query. *@
+            @if (Model.LastFourWeeksOrders.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th>Order Id</th>
+                                <th>Date</th>
+                                <th>User Id</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @* Date is converted from UTC to local time before display. *@
+                            @foreach (var order in Model.LastFourWeeksOrders)
+                            {
+                                <tr>
+                                    <td>@order.OrderId</td>
+                                    <td>@order.OrderDate.ToLocalTime().ToString("g")</td>
+                                    <td>@order.UserId</td>
+                                    <td class="text-end">@order.Total.ToString("C")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="p-3 text-muted">No orders found in the last 4 weeks.</div>
+            }
+        </div>
+    </div>
+</div>

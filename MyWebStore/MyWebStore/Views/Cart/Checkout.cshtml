@@ -1,0 +1,119 @@
+@model MyWebStore.Models.ViewModel.CheckoutViewModel
+@* This page receives checkout input fields via CheckoutViewModel. *@
+
+@{
+    ViewData["Title"] = "Checkout"; @* Page title context. *@
+    bool isLoggedIn = Context.Session.GetInt32("CurrentUserId").HasValue; @* Used only to show/hide login-register helper message. *@
+}
+
+<div class="container py-4">
+    <h1 class="mb-4">Checkout</h1>
+
+    @* Prompt guests to login/register for faster future checkouts. *@
+    @if (!isLoggedIn)
+    {
+        <div class="alert alert-info" role="alert">
+            Already have an account? <a asp-controller="Account" asp-action="Login" class="alert-link">Login</a>.
+            <br/>
+            No account yet? <a asp-controller="Account" asp-action="Register" class="alert-link">Register</a> now and skip re-entering your details on your next order.
+        </div>
+    }
+
+    <form asp-action="Checkout" method="post" class="row g-3">
+        @Html.AntiForgeryToken() @* CSRF protection token for secure POST. *@
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="col-12">
+            @* Customer full name for invoice and order information. *@
+            <label asp-for="FullName" class="form-label">Full Name</label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            @* Billing address is always required. *@
+            <label asp-for="BillingAddress" class="form-label">Billing Address</label>
+            <textarea asp-for="BillingAddress" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="BillingAddress" class="text-danger"></span>
+        </div>
+
+        <div class="col-12 col-md-6">
+            @* Contact phone number for checkout communication. *@
+            <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+            <input asp-for="PhoneNumber" class="form-control" />
+            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <div class="form-check">
+                @* If checked, user must provide separate shipping address. *@
+                <input asp-for="UseDifferentShippingAddress" class="form-check-input" />
+                <label asp-for="UseDifferentShippingAddress" class="form-check-label">Deliver to another address</label>
+            </div>
+        </div>
+
+        @* Initially hidden unless user selects different shipping address option. *@
+        <div id="shippingAddressBlock" class="col-12 @(Model.UseDifferentShippingAddress ? string.Empty : "d-none")">
+            <label asp-for="ShippingAddress" class="form-label">Shipping Address</label>
+            <textarea asp-for="ShippingAddress" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="ShippingAddress" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            @* Email address used as customer contact in invoice output. *@
+            <label asp-for="EmailAddress" class="form-label">Email Address</label>
+            <input asp-for="EmailAddress" class="form-control" />
+            <span asp-validation-for="EmailAddress" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            @* Payment method selection required by exam scenario (selection only). *@
+            <label asp-for="PaymentMethod" class="form-label">Payment Method</label>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" asp-for="PaymentMethod" value="Invoice" id="payment-invoice" />
+                <label class="form-check-label" for="payment-invoice">Invoice</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" asp-for="PaymentMethod" value="Credit Card" id="payment-creditcard" />
+                <label class="form-check-label" for="payment-creditcard">Credit Card</label>
+            </div>
+            <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+            @* Submit checkout or navigate back to cart. *@
+            <button type="submit" class="btn btn-primary">Pay</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Back to cart</a>
+        </div>
+    </form>
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" /> @* Enables unobtrusive client-side validation. *@
+    <script>
+        // Toggles the shipping-address block based on checkbox state.
+        document.addEventListener("DOMContentLoaded", function () {
+            const useDifferentShippingAddress = document.getElementById("UseDifferentShippingAddress");
+            const shippingAddressBlock = document.getElementById("shippingAddressBlock");
+
+            if (!useDifferentShippingAddress || !shippingAddressBlock) {
+                return;
+            }
+
+            function toggleCheckoutMode() {
+                const useDifferentShipping = useDifferentShippingAddress.checked;
+                shippingAddressBlock.classList.toggle("d-none", !useDifferentShipping);
+
+                // Disable hidden inputs to avoid accidental submission/validation noise.
+                const shippingInputs = shippingAddressBlock.querySelectorAll("input, textarea, select");
+                shippingInputs.forEach(function (input) {
+                    input.disabled = !useDifferentShipping;
+                });
+            }
+
+            useDifferentShippingAddress.addEventListener("change", toggleCheckoutMode);
+            toggleCheckoutMode();
+        });
+    </script>
+}

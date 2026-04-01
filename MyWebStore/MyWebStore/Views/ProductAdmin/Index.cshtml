@@ -1,0 +1,64 @@
+@model IEnumerable<MyWebStore.Models.Entities.Product>
+@using System.Collections.Generic @*Needed for Dictionary<int, string> type of ViewBag.TypeNames. *@ 
+@{
+    ViewData["Title"] = "Product Management";
+    var typeNames = ViewBag.TypeNames as Dictionary<int, string> ?? new Dictionary<int, string>(); //fetch the dictionary of category names from the ViewBag to display category names in the table. The keys are TypeId and the values are the corresponding category names.
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Product Management</h1>
+        <a asp-action="Create" class="btn btn-primary">Add New Product</a> @* Link to ProductAdminController.Create (GET). *@
+    </div>
+
+    @* Show the success/failure message set by TempData after a create, edit, or delete operation. *@
+    @if (TempData["AdminMessage"] != null)
+    {
+        <div class="alert alert-success" role="alert" data-auto-dismiss="true">
+            @TempData["AdminMessage"]
+        </div>
+    }
+
+    @* Render the product table only when there is at least one product. *@
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model)
+                    {
+                        <tr>
+                            <td>@product.Name</td>
+                            @* TryGetValue looks up the category name by TypeId; "-" is shown if the type is missing. *@
+                            <td>@(typeNames.TryGetValue(product.TypeId, out var categoryName) ? categoryName : "-")</td>
+                            <td>@product.Price.ToString("C")</td> @* "C" format uses the app's culture (en-IE) to render as currency e.g. €12.99. *@
+                            <td class="text-end">
+                                @* Edit link passes the product id as a route value → GET /ProductAdmin/Edit/{id}. *@
+                                <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                @* Delete is a POST form to prevent accidental deletion via a plain link (GET). *@
+                                <form asp-action="Delete" asp-route-id="@product.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                    @Html.AntiForgeryToken() @* CSRF token required by [ValidateAntiForgeryToken] on the Delete action. *@
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        @* Shown when no products exist in the database yet. *@
+        <div class="alert alert-info">No products found.</div>
+    }
+</div>
+

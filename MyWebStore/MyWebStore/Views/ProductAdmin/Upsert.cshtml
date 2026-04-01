@@ -1,0 +1,72 @@
+@model MyWebStore.Models.Entities.Product
+
+@{
+    @* Read the mode set by the controller action (Create or Edit). *@
+    var isEdit = string.Equals(ViewData["FormMode"]?.ToString(), "Edit", StringComparison.OrdinalIgnoreCase);
+    var pageTitle  = isEdit ? "Edit Product"  : "Add Product";  // Page heading shown in the <h1>.
+    var submitText = isEdit ? "Update"         : "Save";         // Text on the submit button.
+    var formAction = isEdit ? "Edit"           : "Create";       // Target action for form submission.
+    ViewData["Title"] = pageTitle;
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-3">@pageTitle</h1>
+
+    @* asp-action resolves to either ProductAdminController.Create or ProductAdminController.Edit depending on the mode. *@
+    <form asp-action="@formAction" method="post" class="row g-3">
+        @* CSRF protection token — required by [ValidateAntiForgeryToken] on the POST actions. *@
+        @Html.AntiForgeryToken()
+        @* Displays model-level validation errors (e.g. duplicate name constraints). Field-level errors appear below each input. *@
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        @* In Edit mode, the product Id must be included as a hidden field so the POST action knows which record to update. *@
+        @if (isEdit)
+        {
+            <input asp-for="Id" type="hidden" />
+        }
+
+        <div class="col-12">
+            <label asp-for="Name" class="form-label"></label>           @* asp-for generates the label text from the [Display] attribute or property name. *@
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span> @* Shows the Name field's validation error message. *@
+        </div>
+
+        <div class="col-12 col-md-6">
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" class="form-control" />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <label asp-for="TypeId" class="form-label">Category</label>
+            @* asp-items binds ViewBag.TypeOptions (List<SelectListItem>) to populate the <option> elements. *@
+            <select asp-for="TypeId" asp-items="ViewBag.TypeOptions" class="form-select">
+                <option value="">Select category</option> @* Default empty option forces the user to make an explicit selection. *@
+            </select>
+            <span asp-validation-for="TypeId" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="ImageUrl" class="form-label"></label>
+            <input asp-for="ImageUrl" class="form-control" />
+            <span asp-validation-for="ImageUrl" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@submitText</button>
+            @* Cancel discards changes and navigates back to the product list without submitting. *@
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@* Load jQuery Validation and Unobtrusive Validation for client-side field checks before the form is submitted. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

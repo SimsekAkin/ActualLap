@@ -1,0 +1,44 @@
+erDiagram
+    USER {
+        int Id PK
+        string Username
+        string PasswordHash
+        bool IsAdmin
+        string Email
+        string Address
+        string PhoneNumber
+    }
+
+    PRODUCT_TYPE {
+        int Id PK
+        string Name
+    }
+
+    PRODUCT {
+        int Id PK
+        string Name
+        decimal Price
+        string Description
+        string ImageUrl
+        int TypeId FK
+    }
+
+    ORDER {
+        int Id PK
+        datetime OrderDate
+        int UserId FK
+        string ShippingAddress
+        decimal Total
+    }
+
+    ORDER_DETAIL {
+        int Id PK
+        int OrderId FK
+        int ProductId FK
+        int Quantity
+    }
+
+    USER ||--o{ ORDER :places "1..1 to 0..*"
+    ORDER ||--|{ ORDER_DETAIL :contains "1..1 to 1..*"
+    PRODUCT ||--o{ ORDER_DETAIL :appears in  "1..1 to 0..*"
+    PRODUCT_TYPE ||--o{ PRODUCT :categorizes "1..1 to 0..*"

@@ -1,0 +1,18 @@
+Kurzbeschreibung der Anwendung
+
+MyWebStore ist eine ASP.NET Core MVC Webanwendung für einen kleinen Online-Shop. Benutzer können Produkte sehen, sich registrieren und einloggen, 
+den Warenkorb nutzen und Bestellungen ausführen. Administratoren können Produkte verwalten und Statistikdaten ansehen. 
+Die Anwendung nutzt .NET 10, SQLite, EF Core Migrationen beim Start, Sessions für Login/Warenkorb und HTTPS für sichere Verbindungen.
+
+Technische Anforderungen an die Hostingumgebung
+
+1. Die Hostingumgebung muss .NET 10 und ASP.NET Core MVC unterstützen.
+2. Der Webserver muss Controller, Views und statische Dateien aus wwwroot korrekt ausliefern.
+3. Die SQLite-Datenbank muss erreichbar sein, inklusive Lese- und Schreibrechte auf die Datenbankdatei.
+4. Automatische EF Core Migrationen beim Start müssen erlaubt sein.
+5. Die Anwendung nutzt Sessions; dafür ist ein Session-Cookie technisch notwendig weil Login und Warenkorb darauf basieren.
+6. HTTPS muss aktiv sein und ein gültiges SSL/TLS-Zertifikat muss vorhanden sein.
+7. In Produktion soll HSTS aktiviert sein, damit der Browser immer HTTPS verwendet.
+8. Die Anwendung speichert Passwörter gehasht (z. B. BCrypt); der Server muss Datenbank und Backups vor unbefugtem Zugriff schützen.
+9. Regelmässige Sicherheits-Updates, Monitoring und Logging müssen vorhanden sein.
+10. Es müssen regelmässige Backups und ein Wiederherstellungsplan (Restore) vorhanden sein.

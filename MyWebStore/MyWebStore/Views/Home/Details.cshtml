@@ -1,0 +1,66 @@
+@model MyWebStore.Models.Entities.Product
+@* The view receives one Product entity from HomeController.Details(id). *@
+
+@{
+    ViewData["Title"] = "Product Details"; @* Sets page/browser title context. *@
+
+    @* Fallback image used when product image is missing or invalid. *@
+    var fallbackImage = Url.Content("~/images/defaultimage.jpg");
+    var imageUrl = Model.ImageUrl;
+
+    @* If image path is empty, use default image immediately. otherwise use provided URL *@
+    if (string.IsNullOrWhiteSpace(imageUrl))
+    {
+        imageUrl = fallbackImage;
+    }
+    else if (!imageUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+             && !imageUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+             && !imageUrl.StartsWith("/"))
+    {
+        @* Normalize plain file names to /images/{fileName} URL. this will ensure local images are correctly referenced. *@
+        imageUrl = Url.Content($"~/images/{imageUrl}");
+    }
+}
+
+<div class="container py-4">
+    @* Back navigation to product listing page. *@
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary mb-3">&larr; Back to products</a>
+
+    @* Success message shown after add-to-cart action redirects back to details page.With data-auto-dismiss attribute for automatic hiding.(after 3 seconds) *@
+    @if (TempData["CartMessage"] != null)
+    {
+        <div class="alert alert-success" role="alert" data-auto-dismiss="true">
+            @TempData["CartMessage"]
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-12 col-md-6">
+            @* Product image with fallback if image load fails.(client-side) *@
+            <img src="@imageUrl" alt="@Model.Name" class="img-fluid rounded border" onerror="this.onerror=null; this.src='@fallbackImage';" />
+        </div>
+
+        <div class="col-12 col-md-6">
+            <div class="d-flex justify-content-end mb-2">
+                @* Add-to-cart form posts selected product ID to Cart/Add. *@
+                <form asp-controller="Cart" asp-action="Add" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-outline-primary" title="Add to cart">
+                        🛒
+                    </button>
+                </form>
+            </div>
+
+            <h1 class="mb-3">@Model.Name</h1>
+            <p class="mb-2 text-muted">Category: @(Model.Type?.Name ?? "-" )</p>
+            <h4 class="text-primary mb-3">@Model.Price.ToString("C")</h4>
+
+            @* Show fallback text when description is empty. *@
+            <p class="mb-0">
+                @(string.IsNullOrWhiteSpace(Model.Description)
+                    ? "No description available for this product."
+                    : Model.Description)
+            </p>
+        </div>
+    </div>
+</div>

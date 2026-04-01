@@ -1,0 +1,45 @@
+@model LoginViewModel
+@*
+    View: Account/Login
+    Model: LoginViewModel (Email + Password)
+    Purpose: Allows registered users to authenticate.
+    On submit -> POST AccountController.Login -> session written -> redirect Home/Index.
+*@
+@{
+    ViewData["Title"] = "Login"; 
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+    @* asp-action="Login" generates action="/Account/Login"; method="post" sends data in the request body, not the URL. *@
+    <form asp-action="Login" method="post" class="row g-3">
+        @Html.AntiForgeryToken() @* Emits a hidden <input> with a CSRF token; [ValidateAntiForgeryToken] on the controller verifies it.
+         With this token, the server can ensure the request is legitimate. *@
+
+        @* asp-validation-summary="ModelOnly" renders errors added via ModelState.AddModelError(string.Empty, ...) — i.e. the "Invalid email or password" message. *@
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="col-12">
+            <label asp-for="Email" class="form-label"></label> @* asp-for generates the label text from [Display] or property name. *@
+            <input asp-for="Email" class="form-control" />     @* Binds the input value to LoginViewModel.Email. *@
+            <span asp-validation-for="Email" class="text-danger"></span> @* Shows client-side validation errors for Email. *@
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" type="password" /> @* type="password" masks the input characters. *@
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Login</button> @* Submits the form to POST /Account/Login. *@
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Cancel</a> @* Navigates back to Home/Index without submitting the form *@
+        </div>
+    </form>
+</div>
+
+@* Scripts section: _ValidationScriptsPartial loads jquery.validate.js for client-side validation before the form is even submitted. *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
